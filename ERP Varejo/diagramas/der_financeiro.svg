@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="940" viewBox="0 0 1500 940" role="img" aria-labelledby="title desc">
+  <title id="title">DER relacional do ERP de Varejo</title>
+  <desc id="desc">Modelo relacional PostgreSQL para clientes, vendas, itens, faturas, pagamentos e contas, com referência externa ao produto no MongoDB.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+    <style>
+      .title { font: 700 27px system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 15px system-ui, sans-serif; fill: #475569; }
+      .entity { fill: #ffffff; stroke: #475569; stroke-width: 1.7; rx: 12; }
+      .entityHeader { fill: #e0e7ff; }
+      .entityTitle { font: 700 17px system-ui, sans-serif; fill: #1e293b; }
+      .field { font: 14px ui-monospace, monospace; fill: #334155; }
+      .relation { stroke: #334155; stroke-width: 2.1; fill: none; marker-end: url(#arrow); }
+      .external { stroke: #7c3aed; stroke-width: 2.1; stroke-dasharray: 7 6; fill: none; marker-end: url(#arrowDash); }
+      .cardinality { font: 700 13px system-ui, sans-serif; fill: #0f172a; paint-order: stroke; stroke: #f8fafc; stroke-width: 5px; stroke-linejoin: round; }
+      .note { font: 13px system-ui, sans-serif; fill: #5b21b6; }
+      .legend { font: 13px system-ui, sans-serif; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="940" fill="#f8fafc"/>
+  <text x="40" y="48" class="title">ERP de Varejo — Modelo Entidade-Relacionamento</text>
+  <text x="40" y="76" class="subtitle">Esquema relacional em PostgreSQL; Produto e suas especificações ficam no MongoDB.</text>
+
+  <!-- Relacionamentos desenhados antes das entidades para permanecerem ao fundo. -->
+  <path class="relation" d="M340 265 H430"/>
+  <text x="360" y="250" class="cardinality">1 : N</text>
+
+  <path class="relation" d="M760 265 H870"/>
+  <text x="795" y="250" class="cardinality">1 : N</text>
+
+  <path class="relation" d="M595 360 V500"/>
+  <text x="607" y="438" class="cardinality">1 : 0..1</text>
+
+  <path class="relation" d="M760 590 H870"/>
+  <text x="795" y="575" class="cardinality">1 : N</text>
+
+  <path class="relation" d="M1230 610 H1200"/>
+  <text x="1204" y="592" class="cardinality">1 : N</text>
+
+  <path class="external" d="M1020 390 H810 V825 H870"/>
+  <text x="820" y="738" class="note">produto_sku → sku</text>
+
+  <!-- Cliente -->
+  <g>
+    <rect class="entity" x="40" y="180" width="300" height="180"/>
+    <path class="entityHeader" d="M52 180 H328 Q340 180 340 192 V220 H40 V192 Q40 180 52 180 Z"/>
+    <text x="58" y="207" class="entityTitle">Cliente (PostgreSQL)</text>
+    <text x="58" y="248" class="field">PK  id_cliente</text>
+    <text x="58" y="275" class="field">    nome NOT NULL</text>
+    <text x="58" y="302" class="field">    email UNIQUE</text>
+    <text x="58" y="329" class="field">    criado_em</text>
+  </g>
+
+  <!-- Venda -->
+  <g>
+    <rect class="entity" x="430" y="180" width="330" height="180"/>
+    <path class="entityHeader" d="M442 180 H748 Q760 180 760 192 V220 H430 V192 Q430 180 442 180 Z"/>
+    <text x="448" y="207" class="entityTitle">Venda</text>
+    <text x="448" y="248" class="field">PK  id_venda</text>
+    <text x="448" y="275" class="field">FK  id_cliente</text>
+    <text x="448" y="302" class="field">    criada_em</text>
+    <text x="448" y="329" class="field">    status</text>
+  </g>
+
+  <!-- ItemVenda -->
+  <g>
+    <rect class="entity" x="870" y="170" width="330" height="220"/>
+    <path class="entityHeader" d="M882 170 H1188 Q1200 170 1200 182 V210 H870 V182 Q870 170 882 170 Z"/>
+    <text x="888" y="197" class="entityTitle">ItemVenda</text>
+    <text x="888" y="238" class="field">PK  id_item</text>
+    <text x="888" y="265" class="field">FK  id_venda</text>
+    <text x="888" y="292" class="field">    produto_sku*</text>
+    <text x="888" y="319" class="field">    quantidade &gt; 0</text>
+    <text x="888" y="346" class="field">    preco_unitario</text>
+    <text x="888" y="373" class="field">    UNIQUE (id_venda, produto_sku)</text>
+  </g>
+
+  <!-- Fatura -->
+  <g>
+    <rect class="entity" x="430" y="500" width="330" height="180"/>
+    <path class="entityHeader" d="M442 500 H748 Q760 500 760 512 V540 H430 V512 Q430 500 442 500 Z"/>
+    <text x="448" y="527" class="entityTitle">Fatura</text>
+    <text x="448" y="568" class="field">PK  id_fatura</text>
+    <text x="448" y="595" class="field">FK  id_venda UNIQUE</text>
+    <text x="448" y="622" class="field">    emitida_em</text>
+    <text x="448" y="649" class="field">    status</text>
+  </g>
+
+  <!-- Pagamento -->
+  <g>
+    <rect class="entity" x="870" y="500" width="330" height="200"/>
+    <path class="entityHeader" d="M882 500 H1188 Q1200 500 1200 512 V540 H870 V512 Q870 500 882 500 Z"/>
+    <text x="888" y="527" class="entityTitle">Pagamento</text>
+    <text x="888" y="568" class="field">PK  id_pagamento</text>
+    <text x="888" y="595" class="field">FK  id_fatura</text>
+    <text x="888" y="622" class="field">FK  id_conta</text>
+    <text x="888" y="649" class="field">    valor &gt; 0</text>
+    <text x="888" y="676" class="field">    recebido_em, status</text>
+  </g>
+
+  <!-- ContaFinanceira -->
+  <g>
+    <rect class="entity" x="1230" y="500" width="250" height="180"/>
+    <path class="entityHeader" d="M1242 500 H1468 Q1480 500 1480 512 V540 H1230 V512 Q1230 500 1242 500 Z"/>
+    <text x="1248" y="527" class="entityTitle">ContaFinanceira</text>
+    <text x="1248" y="568" class="field">PK id_conta</text>
+    <text x="1248" y="595" class="field">   nome UNIQUE</text>
+    <text x="1248" y="622" class="field">   moeda</text>
+    <text x="1248" y="649" class="field">   saldo ≥ 0</text>
+  </g>
+
+  <!-- Produto externo: documento de catálogo/estoque no MongoDB. -->
+  <g>
+    <rect x="870" y="760" width="330" height="130" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="890" y="792" class="entityTitle" fill="#5b21b6">Produto (MongoDB)</text>
+    <text x="890" y="821" class="field">sku, nome, categoria, estoque</text>
+    <text x="890" y="848" class="field">especificacoes variáveis</text>
+    <text x="890" y="875" class="note">* referência externa; sem FK SQL</text>
+  </g>
+
+  <text x="40" y="914" class="legend">Cardinalidades: Cliente 1:N Venda · Venda 1:N ItemVenda · Venda 1:0..1 Fatura · Fatura 1:N Pagamento · ContaFinanceira 1:N Pagamento</text>
+</svg>
